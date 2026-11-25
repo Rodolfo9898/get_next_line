@@ -3,8 +3,7 @@
 *.a
 a.out
 .buffer_size_*
-objects/
-objects_bonus/
+build/
 
 # editor and OS files
 .DS_Store

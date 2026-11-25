@@ -40,8 +40,7 @@ $(OBJ_BONUS_DIR)/%.o: $(SRC_DIR)/%.c
 	@$(call run,$(CC) $(CFLAGS) $(BONUS_FLAGS) $(DEPFLAGS) -c $< -o $@)
 
 clean:
-	@$(call remove,$(OBJ_DIR),Removing the objects of get_next_line,objects of get_next_line)
-	@$(call remove,$(OBJ_BONUS_DIR),Removing the bonus objects of get_next_line,bonus objects of get_next_line)
+	@$(call remove,$(BUILD_DIR),Removing the objects of get_next_line,objects of get_next_line)
 
 fclean: clean
 	@$(call remove,$(NAME),Removing the library $(NAME))

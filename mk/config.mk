@@ -20,8 +20,11 @@ DEPFLAGS = -MMD -MP
 AR = ar rcs
 
 SRC_DIR = ./sources
-OBJ_DIR = ./objects
-OBJ_BONUS_DIR = ./objects_bonus
+BUILD_DIR = ./build
+# Each build has its own object folder, both in build/; the programs stay at
+# the root.
+OBJ_DIR = $(BUILD_DIR)/mandatory
+OBJ_BONUS_DIR = $(BUILD_DIR)/bonus
 
 # make BUFFER_SIZE=42 overrides the default of include/core/get_next_line_defines.h.
 # The stamp file name holds the value, so changing it rebuilds the objects.

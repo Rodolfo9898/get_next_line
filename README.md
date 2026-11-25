@@ -92,7 +92,7 @@ sources/get_next_line_bonus.c            only with BONUS_MODE: gnl_bonus_get_nex
                                          (+ static gnl_get_stash, gnl_remove_stash)
 ```
 
-`make bonus` compiles the same files with `-D BONUS_MODE=1` (objects in `objects_bonus/`). After checking `fd` and `BUFFER_SIZE`, `get_next_line()` then hands over to `gnl_bonus_get_next_line()` under `if (BONUS_MODE)`. That function is declared in both builds and defined only in the bonus one; in the mandatory build the branch is dead, and the compiler drops the call. Both builds have a single static variable, the `t_stash` of `get_next_line()`: in the bonus, its `next` field is the head of the list of stashes, one per fd. `gnl_get_stash` finds or adds the node of an fd, `gnl_remove_stash` unlinks and frees it.
+`make bonus` compiles the same files with `-D BONUS_MODE=1` (objects in `build/bonus/`). After checking `fd` and `BUFFER_SIZE`, `get_next_line()` then hands over to `gnl_bonus_get_next_line()` under `if (BONUS_MODE)`. That function is declared in both builds and defined only in the bonus one; in the mandatory build the branch is dead, and the compiler drops the call. Both builds have a single static variable, the `t_stash` of `get_next_line()`: in the bonus, its `next` field is the head of the list of stashes, one per fd. `gnl_get_stash` finds or adds the node of an fd, `gnl_remove_stash` unlinks and frees it.
 
 Each call to `get_next_line(fd)`:
 

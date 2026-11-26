@@ -25,6 +25,7 @@ BUILD_DIR = ./build
 # the root.
 OBJ_DIR = $(BUILD_DIR)/mandatory
 OBJ_BONUS_DIR = $(BUILD_DIR)/bonus
+DOCKER_IMAGE = get_next_line-test
 
 # make BUFFER_SIZE=42 overrides the default of include/core/get_next_line_defines.h.
 # The stamp file name holds the value, so changing it rebuilds the objects.

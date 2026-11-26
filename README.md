@@ -25,6 +25,11 @@ make                    # builds get_next_line.a (mandatory part)
 make bonus              # builds get_next_line_bonus.a (several fds at once)
 make BUFFER_SIZE=42     # rebuild with another buffer size
 make clean / fclean     # remove objects / objects and archives
+make docker-mandatory   # make re on Linux, in Docker (see below)
+make docker-bonus       # make fclean bonus on Linux, in Docker
+make docker-shell       # a bash shell in the Docker image, both libraries built
+make docker-build       # builds the image (the three rules above do it for you)
+make docker-clean       # removes the image
 
 cc -Wall -Wextra -Werror -I include main.c get_next_line.a
 ```
@@ -73,6 +78,22 @@ int	main(int argc, char **argv)
 	return (0);
 }
 ```
+
+### Testing on Linux with Docker
+
+The `Dockerfile` builds both libraries in Debian, from scratch and with the same flags (`-Wall -Wextra -Werror`), so the result does not depend on your machine. valgrind is installed there to test them with your own programs. The project has no test scripts: the image proves that `get_next_line.a` and `get_next_line_bonus.a` build on Linux. `.dockerignore` keeps the objects, the archives and the `.buffer_size_*` stamp out of the image, so it never reuses a build made on your machine.
+
+```sh
+make docker-mandatory                                       # make re in the image
+make docker-bonus                                           # make fclean bonus in the image
+make docker-shell                                           # bash inside the image
+make docker-build && docker run --rm get_next_line-test     # mandatory, then bonus
+make docker-clean                                           # remove the image
+```
+
+Each rule rebuilds the image first, so it always builds the current sources. `make docker-mandatory` and `make docker-bonus` fail if their library does not compile.
+
+A plain `make` that fails also prints, in yellow, `dependencies missing: run make docker-shell to have them all inside the docker container` (`mk/hint.mk`). The build runs as always, in a second `make`, and its exit status is kept: the line only comes after its errors. Only the plain `make` does it: `make clean`, `make re`, any other rule (`make bonus` too), a Ctrl-C and a `make` inside the container print nothing extra. A mistake in your own code shows it too, so read the errors above it first. A project that builds this library with `make -C` stays quiet about it: only its own `make` says the line. `make docker-shell` gives a shell in the Linux image, with both libraries built.
 
 ## Algorithm
 

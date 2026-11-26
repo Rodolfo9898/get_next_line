@@ -1,0 +1,10 @@
+# Build output and local leftovers stay out of the image: it builds from scratch.
+.git
+get_next_line.a
+get_next_line_bonus.a
+.buffer_size_*
+build/
+**/*.o
+**/*.d
+verdict.md
+verdict-report.md

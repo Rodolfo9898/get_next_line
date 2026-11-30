@@ -137,4 +137,4 @@ Each call to `get_next_line(fd)`:
 - [File descriptors](https://en.wikipedia.org/wiki/File_descriptor)
 - Valgrind manual: <https://valgrind.org/docs/manual/quick-start.html>
 
-**Use of AI.** An AI assistant (Claude) was used for review,it checked the finished library against the subject and the Norm, pointed out failures and explained why they did not match the subject.
+**Use of AI.** An AI assistant (Claude) reviewed the finished project against the subject, pointed out failures and explained why they did not match the subject, and proposed fixes.

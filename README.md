@@ -132,9 +132,9 @@ Each call to `get_next_line(fd)`:
 
 ## Resources
 
-- `man 2 read`, `man 3 malloc`, `man 3 free`
+- [`man 2 read`](https://man7.org/linux/man-pages/man2/read.2.html), [`man 3 malloc`](https://man7.org/linux/man-pages/man3/malloc.3.html), [`man 3 free`](https://man7.org/linux/man-pages/man3/free.3.html)
 - [Static variables in C](https://en.cppreference.com/w/c/language/storage_duration)
 - [File descriptors](https://en.wikipedia.org/wiki/File_descriptor)
-- Valgrind manual: <https://valgrind.org/docs/manual/quick-start.html>
+- [Valgrind manual](https://valgrind.org/docs/manual/quick-start.html)
 
 **Use of AI.** An AI assistant (Claude) reviewed the finished project against the subject, pointed out failures and explained why they did not match the subject, and proposed fixes.

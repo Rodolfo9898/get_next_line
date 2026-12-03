@@ -60,14 +60,13 @@ docker-build:
 docker-shell: docker-build
 	@docker run --rm -it $(DOCKER_IMAGE) bash || [ $$? -ne 125 ]
 
-# There are no checks: the image builds get_next_line.a from scratch on Linux,
-# with the flags of mk/config.mk, so the exit status says whether it compiles.
+# tests/mandatory.sh and tests/bonus.sh run in the image, with valgrind: the exit status is
+# the number of failed checks.
 docker-mandatory: docker-build
-	docker run --rm $(DOCKER_IMAGE) make re
+	docker run --rm -e FORCE_COLOR $(DOCKER_IMAGE) bash tests/mandatory.sh
 
-# The same for the bonus library: make fclean bonus builds only that one.
 docker-bonus: docker-build
-	docker run --rm $(DOCKER_IMAGE) make fclean bonus
+	docker run --rm -e FORCE_COLOR $(DOCKER_IMAGE) bash tests/bonus.sh
 
 # Removes the test image once you are done with it.
 docker-clean:

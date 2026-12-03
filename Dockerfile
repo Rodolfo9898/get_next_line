@@ -1,12 +1,11 @@
 # Linux test image for get_next_line: builds both libraries, get_next_line.a and
 # get_next_line_bonus.a, from scratch, with the flags of mk/config.mk
-# (-Wall -Wextra -Werror), and has valgrind to test them with your own programs.
-# There are no checks: the image proves that both libraries build on Linux. Its
-# default command is make re, then make fclean bonus: the exit status says
-# whether both compiled.
+# (-Wall -Wextra -Werror), and runs the checks under valgrind: tests/mandatory.sh,
+# then tests/bonus.sh, both using tests/setup.sh. The exit status is the total number
+# of failed checks. Its tests write into test_out/ of the image, never into your folder.
 #
-#   make docker-mandatory                                       # make re in the image
-#   make docker-bonus                                           # make fclean bonus in the image
+#   make docker-mandatory                                       # mandatory checks only
+#   make docker-bonus                                           # bonus checks only
 #   make docker-shell                                           # bash inside the image
 #   make docker-build && docker run --rm get_next_line-test     # mandatory, then bonus
 #   make docker-clean                                           # removes the image
@@ -21,4 +20,4 @@ WORKDIR /work
 COPY . .
 RUN make && make bonus
 
-CMD ["bash", "-c", "make re && make fclean bonus"]
+CMD ["bash", "-c", "bash tests/mandatory.sh; m=$?; bash tests/bonus.sh; exit $((m + $?))"]

@@ -11,3 +11,6 @@ build/
 *.swp
 verdict.md
 verdict-report.md
+
+# test leftovers
+test_out/

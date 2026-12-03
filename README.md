@@ -25,8 +25,8 @@ make                    # builds get_next_line.a (mandatory part)
 make bonus              # builds get_next_line_bonus.a (several fds at once)
 make BUFFER_SIZE=42     # rebuild with another buffer size
 make clean / fclean     # remove objects / objects and archives
-make docker-mandatory   # make re on Linux, in Docker (see below)
-make docker-bonus       # make fclean bonus on Linux, in Docker
+make docker-mandatory   # tests/mandatory.sh on Linux, in Docker (see below)
+make docker-bonus       # tests/bonus.sh on Linux, in Docker
 make docker-shell       # a bash shell in the Docker image, both libraries built
 make docker-build       # builds the image (the three rules above do it for you)
 make docker-clean       # removes the image
@@ -81,19 +81,51 @@ int	main(int argc, char **argv)
 
 ### Testing on Linux with Docker
 
-The `Dockerfile` builds both libraries in Debian, from scratch and with the same flags (`-Wall -Wextra -Werror`), so the result does not depend on your machine. valgrind is installed there to test them with your own programs. The project has no test scripts: the image proves that `get_next_line.a` and `get_next_line_bonus.a` build on Linux. `.dockerignore` keeps the objects, the archives and the `.buffer_size_*` stamp out of the image, so it never reuses a build made on your machine.
+The `Dockerfile` builds both libraries in Debian, from scratch and with the same flags (`-Wall -Wextra -Werror`), so the result does not depend on your machine. valgrind is installed there and the image runs the checks of `tests/` (see Tests below). `.dockerignore` keeps the objects, the archives and the `.buffer_size_*` stamp out of the image, so it never reuses a build made on your machine.
 
 ```sh
-make docker-mandatory                                       # make re in the image
-make docker-bonus                                           # make fclean bonus in the image
+make docker-mandatory                                       # bash tests/mandatory.sh in the image
+make docker-bonus                                           # bash tests/bonus.sh in the image
 make docker-shell                                           # bash inside the image
 make docker-build && docker run --rm get_next_line-test     # mandatory, then bonus
 make docker-clean                                           # remove the image
 ```
 
-Each rule rebuilds the image first, so it always builds the current sources. `make docker-mandatory` and `make docker-bonus` fail if their library does not compile.
+Each rule rebuilds the image first, so it always builds the current sources. `make docker-mandatory` and `make docker-bonus` exit with the number of failed checks.
 
 A plain `make` that fails also prints, in yellow, `dependencies missing: run make docker-shell to have them all inside the docker container` (`mk/hint.mk`). The build runs as always, in a second `make`, and its exit status is kept: the line only comes after its errors. Only the plain `make` does it: `make clean`, `make re`, any other rule (`make bonus` too), a Ctrl-C and a `make` inside the container print nothing extra. A mistake in your own code shows it too, so read the errors above it first. A project that builds this library with `make -C` stays quiet about it: only its own `make` says the line. `make docker-shell` gives a shell in the Linux image, with both libraries built.
+
+## Tests
+
+```sh
+bash tests/mandatory.sh     # the mandatory part, here (macOS or Linux)
+bash tests/bonus.sh         # the bonus: the same behaviour plus several fds at once
+make docker-mandatory       # the same on Linux, with valgrind (Docker)
+make docker-bonus
+```
+
+The exit status of each script is the number of failed checks. Nothing is committed but the scripts: `tests/drivers.sh` writes the small C
+programs, `tests/setup.sh` the fixtures and the builds into `test_out/work.XXXXXX` (removed when everything passed). The programs are linked with
+`sources/*.c` and `-D BUFFER_SIZE=n`, for n = 1, 2, 3, 42, 9999 and 10000000 (and with no `-D BUFFER_SIZE`), under a 512 KB stack, so a
+`BUFFER_SIZE` array on the stack would crash. What a program prints is compared with `cmp` with the file it read: the file is the reference.
+
+- **Mandatory:** the files and the prototype; the compile line with `-Wall -Wextra -Werror`; no libft, no `lseek`, no global variable, at most one
+  static variable, only `read`, `malloc` and `free` called (`nm`); the Makefile (`all`, `clean`, `fclean`, `re`, no relink, `BUFFER_SIZE=`, linking
+  `get_next_line.a`); each return value (the line with its `\n`, a last line without one, an empty file, only newlines, `NULL` at the end and on the
+  following calls); lines of `BUFFER_SIZE-1`, `BUFFER_SIZE`, `BUFFER_SIZE+1` characters and a line of 1 MiB; binary data; a file, a file on the standard
+  input, a pipe (also a slow one) and a closed standard input; reading as little as possible (the file offset after the first line); an invalid fd, a
+  closed fd, a directory and a write-only fd; a fd closed and opened again; leaks.
+- **Bonus:** the same behaviour with `-D BONUS_MODE=1`, `make bonus`, exactly one static variable, 3 to 10 fds read in turn, in reverse, at random and
+  in bursts, a fd that reaches EOF before the others (and keeps returning `NULL`), the same file on two fds, the standard input among the fds, a fd
+  reopened while another one is alive, leaks.
+- **Binary data** is undefined in the subject. Here a line is cut at `\n` and returned as a C string: a NUL byte ends the string for the caller, but
+  the bytes after it are not lost, so the next call returns the next line. The checks only fix that: nothing crashes, nothing is lost or repeated.
+- **Leaks** (the caller frees every line): a file read to the end leaves nothing in use (valgrind: not a byte, even reachable). A caller that stops
+  early cannot free the stash, which has no API: it stays reachable through the static variable, and the check is that nothing is lost.
+  valgrind runs on Linux (the Docker image); on macOS the `leaks --atExit` tool is used, with fewer cases because it takes about 6 seconds a run; if
+  neither runs, the leak checks are skipped (SKIP).
+- **Skipped on purpose:** the subject wants the files at the root of the repository and `get_next_line_bonus.h` and `get_next_line_utils_bonus.c`; this
+  project keeps its files in `sources/` and `include/`, with one set of sources for both builds, so those two checks are SKIP, not PASS.
 
 ## Algorithm
 

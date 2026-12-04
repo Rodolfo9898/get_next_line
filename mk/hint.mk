@@ -16,9 +16,9 @@
 # Only the plain `make` does it, not make clean, make re or any other goal. The
 # build itself runs as it always did, in a second make (HINTED=1 stops that one from
 # doing the same again), and its exit status is kept. A Ctrl-C says nothing.
-# This is a library that other projects build with make -C: when one of them
-# builds it (MAKELEVEL is not 0) it stays quiet, so that project's own make
-# rules, plain or not, decide what is said.
+# This is a library that is built with make -C from elsewhere: when it is
+# built that way (MAKELEVEL is not 0) it stays quiet, so that the make rules of
+# the caller, plain or not, decide what is said.
 ifeq ($(MAKECMDGOALS),)
 ifndef HINTED
 ifeq ($(MAKELEVEL),0)

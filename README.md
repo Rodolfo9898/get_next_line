@@ -79,6 +79,20 @@ int	main(int argc, char **argv)
 }
 ```
 
+### A terminal with everything installed: `make docker-shell`
+
+`make docker-shell` installs every dependency of the project in a Docker image (build-essential, valgrind), then opens a bash terminal inside it, in the project, with both libraries already built. Only Docker is needed on this computer. From that terminal you can build, test and run the project as on a Linux machine that has everything installed:
+
+```sh
+make docker-shell        # on this computer: builds the image, opens the terminal
+make && make bonus       # inside: build and run
+bash tests/mandatory.sh  # inside: the tests
+bash tests/bonus.sh
+exit                     # leaves the terminal; the container is removed
+```
+
+The terminal works on a copy of the project taken when the image was built: after changing the sources on this computer, type `exit` and run `make docker-shell` again.
+
 ### Testing on Linux with Docker
 
 The `Dockerfile` builds both libraries in Debian, from scratch and with the same flags (`-Wall -Wextra -Werror`), so the result does not depend on your machine. valgrind is installed there and the image runs the checks of `tests/` (see Tests below). `.dockerignore` keeps the objects, the archives and the `.buffer_size_*` stamp out of the image, so it never reuses a build made on your machine.

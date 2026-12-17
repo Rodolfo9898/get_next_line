@@ -1,10 +1,14 @@
 #!/bin/bash
 # Bonus checks (several fds at once, one static variable). Exit status: the number of failed checks.
 
+BONUS_MODE=1
 source "$(dirname "$0")/setup.sh"
+source "$(dirname "$0")/mandatory.sh"
 
 write_drivers || { echo "cannot build the test programs" >&2; exit 1; }
 make_fixtures
+
+rerun_mandatory
 
 # multi_file I LINES WIDTH FINAL_NEWLINE(1|0) FILE: LINES lines of "m<I> line <J> " and up to WIDTH more characters.
 multi_file() {
@@ -195,5 +199,4 @@ else
 	done
 fi
 
-ui_summary bonus "$FAILS"
-exit "$FAILS"
+finish

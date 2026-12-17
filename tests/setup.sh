@@ -1,20 +1,67 @@
 #!/bin/bash
-# Shared helpers, sourced by tests/mandatory.sh and tests/bonus.sh. They run on macOS (bash 3.2, BSD tools, clang) and on Linux (gcc),
-# from any folder. Nothing is committed: the C programs of tests/drivers.sh, the fixtures and the builds live in test_out/work.XXXXXX,
+# Shared helpers, sourced by tests/mandatory.sh (BONUS_MODE=0) and tests/bonus.sh
+# (BONUS_MODE=1), as make and make bonus build the project with -D BONUS_MODE:
+# BONUS_MODE chooses the program the checks run. Run from the root of the
+# repository. This first part is the same in every project; the helpers of the
+# project follow it.
+
+. "$(dirname "${BASH_SOURCE[0]}")/ui.sh"
+. "$(dirname "${BASH_SOURCE[0]}")/makefile.sh"
+# Bytes, not characters: the same results whatever the locale.
+export LC_ALL=C
+
+BONUS_MODE=${BONUS_MODE:-0}
+PART=mandatory
+[ "$BONUS_MODE" -eq 1 ] && PART=bonus
+FAILS=0
+DETAIL=
+DETAIL_VAR=
+
+check() { # $1 = condition result (0 = ok), $2 = description; a failure shows DETAIL, or else the variable DETAIL_VAR names
+	if [ "$1" -eq 0 ]; then
+		ui_pass "$2"
+	else
+		ui_fail "$2"
+		local detail=${DETAIL:-${DETAIL_VAR:+${!DETAIL_VAR}}}
+		[ -z "$detail" ] || printf '%s\n' "$detail" | head -12 | sed 's/^/        | /'
+		FAILS=$((FAILS + 1))
+	fi
+	DETAIL=
+}
+
+skip() { # $1 = the check, $2 = why it cannot run
+	ui_skip "$1${2:+: $2}"
+}
+
+finish() { # $1 = a note for the summary (optional): the summary, then the exit status
+	ui_summary "$PART" "$FAILS" "${1:-}"
+	exit "$((FAILS > 255 ? 255 : FAILS))"
+}
+
+# bonus.sh runs the mandatory checks again on the bonus build (the same code,
+# compiled with -D BONUS_MODE=1, must still pass them), unless the project sets
+# RERUN_MANDATORY to why not (its bonus is another program).
+rerun_mandatory() {
+	if [ -n "${RERUN_MANDATORY:-}" ]; then
+		skip "the mandatory checks on the bonus build" "$RERUN_MANDATORY"
+		return
+	fi
+	mandatory_checks
+}
+
+# ---- the helpers of the project ----
+# The helpers of get_next_line. They run on macOS (bash 3.2, BSD tools, clang) and on Linux (gcc),
+# from any folder. Nothing is committed: the C programs of tests/helpers/drivers.sh, the fixtures and the builds live in test_out/work.XXXXXX,
 # removed when every check passed (kept otherwise, to look at the files).
-#
+# 
 # The programs are linked with the SOURCES of the project (sources/*.c), once per BUFFER_SIZE and per build (mandatory, or bonus:
 # -D BONUS_MODE=1), so each size is also a "compiles with -Wall -Wextra -Werror" check. The reference of every check is the fixture
 # itself: what the program prints is compared with `cmp`, byte for byte, with the file it read.
 
-. "$(dirname "${BASH_SOURCE[0]}")/ui.sh"
-. "$(dirname "${BASH_SOURCE[0]}")/drivers.sh"
-
-export LC_ALL=C
+. "$(dirname "${BASH_SOURCE[0]}")/helpers/drivers.sh"
 
 ROOT=$(cd "$(dirname "${BASH_SOURCE[0]}")/.." && pwd)
 OUT="$ROOT/test_out"
-FAILS=0
 DETAIL=
 SIZES="1 2 3 42 9999 10000000"
 CFLAGS_TEST="-Wall -Wextra -Werror -g"
@@ -22,17 +69,6 @@ mkdir -p "$OUT"
 rm -rf "$OUT"/work.*
 WORK=$(mktemp -d "$OUT/work.XXXXXX")
 trap '[ "$FAILS" -ne 0 ] || rm -rf "$WORK"' EXIT
-
-check() { # $1 = condition result (0 = ok), $2 = description; DETAIL, when set, is printed under a failure
-	if [ "$1" -eq 0 ]; then
-		ui_pass "$2"
-	else
-		ui_fail "$2"
-		FAILS=$((FAILS + 1))
-		[ -z "$DETAIL" ] || printf '        %s\n' "$DETAIL"
-	fi
-	DETAIL=
-}
 
 # check_bad DESC SIZES [MORE]: a check that passes when SIZES, the BUFFER_SIZEs that failed, is empty.
 check_bad() {

@@ -6,7 +6,7 @@
 #    By: rperez-t <rperez-t@student.42belgium.be>   +#+  +:+       +#+         #
 #                                                 +#+#+#+#+#+   +#+            #
 #    Created: 2026/11/03 14:34:52 by rperez-t          #+#    #+#              #
-#    Updated: 2026/11/03 22:58:06 by rperez-t         ###   ########.fr        #
+#    Updated: 2026/12/09 23:00:00 by rperez-t         ###   ########.fr        #
 #                                                                              #
 # **************************************************************************** #
 
@@ -50,6 +50,19 @@ fclean: clean
 
 re: fclean all
 
+# The checks of tests/ on this machine, each on its build: make test-mandatory,
+# make test-bonus, or make test for both (it fails when one check fails). make
+# docker-mandatory and make docker-bonus run the same checks in the Docker
+# image, which has every tool they use.
+test: all bonus
+	@bash tests/mandatory.sh; m=$$?; bash tests/bonus.sh; s=$$((m + $$?)); exit $$((s > 255 ? 255 : s))
+
+test-mandatory: all
+	bash tests/mandatory.sh
+
+test-bonus: bonus
+	bash tests/bonus.sh
+
 # Every rule rebuilds the image, so it always tests the current sources
 # (docker's cache makes this instant when nothing changed).
 docker-build:
@@ -77,7 +90,7 @@ docker-clean:
 		$(call warn,nothing to remove: there is no docker image $(DOCKER_IMAGE)); \
 	fi
 
-.PHONY: all bonus clean fclean re \
+.PHONY: all bonus clean fclean re test test-mandatory test-bonus \
 	docker-build docker-shell docker-mandatory docker-bonus docker-clean
 
 -include $(DEP_FILES)

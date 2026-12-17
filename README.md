@@ -118,7 +118,7 @@ make docker-mandatory       # the same on Linux, with valgrind (Docker)
 make docker-bonus
 ```
 
-The exit status of each script is the number of failed checks. Nothing is committed but the scripts: `tests/drivers.sh` writes the small C
+The exit status of each script is the number of failed checks. Nothing is committed but the scripts: `tests/helpers/drivers.sh` writes the small C
 programs, `tests/setup.sh` the fixtures and the builds into `test_out/work.XXXXXX` (removed when everything passed). The programs are linked with
 `sources/*.c` and `-D BUFFER_SIZE=n`, for n = 1, 2, 3, 42, 9999 and 10000000 (and with no `-D BUFFER_SIZE`), under a 512 KB stack, so a
 `BUFFER_SIZE` array on the stack would crash. What a program prints is compared with `cmp` with the file it read: the file is the reference.
